@@ -833,7 +833,6 @@ function extractPhantomDataFromOCR(rawText) {
             continue;
         }
 
-        // 属性名乱码、没有待配对名称的孤立百分比数值：上一行是识别不出的文字时，按数值表反推
         if (isValue && pendingAttrs.length === 0 && normalizedLine.endsWith('%')) {
             const prev = li > 0 ? remainingLines[li - 1] : '';
             if (/[\u4e00-\u9fa5]/.test(prev) && !/\d/.test(prev) && !toCanonicalStatName(prev)) {
@@ -1144,6 +1143,62 @@ async function collectImageUrlsFromSegments(e, segments, depth = 0) {
     return urls;
 }
 
+async function collectQuotedImageUrls(e) {
+    const urls = [];
+    const add = async msg => {
+        if (!msg) return false;
+        const message = Array.isArray(msg.message) ? msg.message
+            : Array.isArray(msg.data?.message) ? msg.data.message
+            : Array.isArray(msg.content) ? msg.content
+            : null;
+        if (!message) return false;
+        const found = await collectImageUrlsFromSegments(e, message);
+        urls.push(...found);
+        return found.length > 0;
+    };
+
+    if (typeof e.getReply === 'function') {
+        try {
+            if (await add(await e.getReply(e.reply_id))) return urls;
+        } catch {}
+    }
+
+    if (e.source?.seq && e.group?.getChatHistory) {
+        try {
+            const list = await e.group.getChatHistory(e.source.seq, 1);
+            if (await add(list?.pop())) return urls;
+        } catch {}
+    }
+    if (e.source?.time && e.friend?.getChatHistory) {
+        try {
+            const list = await e.friend.getChatHistory(e.source.time + 1, 1);
+            if (await add(list?.pop())) return urls;
+        } catch {}
+    }
+
+    if (e.reply_id && typeof e.getReply === 'function') {
+        try {
+            if (await add(await e.getReply())) return urls;
+        } catch {}
+    }
+
+    try {
+        const source = e.isGroup ? e.group : e.friend;
+        if (!source?.getChatHistory) return urls;
+        const list = e.isGroup
+            ? await source.getChatHistory(e.seq || 0, 20)
+            : await source.getChatHistory(Math.floor(Date.now() / 1000), 20);
+        const candidates = (list || []).filter(msg => {
+            if (!e.seq || msg.seq == null) return true;
+            return Number(msg.seq) < Number(e.seq);
+        });
+        for (let i = candidates.length - 1; i >= 0; i--) {
+            if (await add(candidates[i])) break;
+        }
+    } catch {}
+    return urls;
+}
+
 function replacePhantomStats(targetPhantom, ocrData) {
     if (!targetPhantom || !ocrData) return false;
 
@@ -1251,34 +1306,15 @@ export class CharacterScore extends plugin {
         }
 
         let images = [...(e.img || [])];
-
-        if (e.source) {
-            let source;
-            try {
-                source = (await e[e.isGroup ? 'group' : 'friend']?.getChatHistory(
-                    e.isGroup ? e.source?.seq : e.source?.time + 1, 1
-                ))?.pop();
-            } catch (error) {
-                console.error('获取历史消息出错:', error);
-            }
-            if (source && Array.isArray(source.message)) {
-                images.push(...(await collectImageUrlsFromSegments(e, source.message)));
-            }
-        }
-
-        if (e.reply_id) {
-            let reply = [];
-            try {
-                const replyMsg = await e.getReply(e.reply_id);
-                reply = replyMsg?.message || [];
-            } catch (err) {
-                console.error('获取回复消息失败:', err);
-                reply = [];
-            }
-            images.push(...(await collectImageUrlsFromSegments(e, reply)));
-        }
+        if (!images.length) images = await collectQuotedImageUrls(e);
 
         if (!images.length) {
+            logger.mark(logger.blue('[WAVES 评分]'), '[引用调试]', JSON.stringify({
+                img: e.img,
+                reply_id: e.reply_id,
+                source: e.source,
+                getReply: typeof e.getReply === 'function'
+            }));
             return await e.reply('请在消息中附带图片 或 回复/引用【声骸截图】后再使用 ～角色名评分\n\n支持多张图片');
         }
 
