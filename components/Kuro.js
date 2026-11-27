@@ -12,10 +12,12 @@ const CONSTANTS = {
     GET_COIN_URL: '/encourage/gold/getTotalGold',
     FORUM_LIST: '/forum/list',
 
-    KURO_VERSION: "3.3.0",
+    KURO_VERSION: "3.4.0",
 
     REQUEST_HEADERS_BASE: {
-        "source": "ios",
+        "source": "android",
+        "versionCode": "30400",
+        "devCode": [...Array(40)].map(() => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'[(Math.random() * 36) | 0]).join(''),
     },
 };
 
@@ -50,9 +52,12 @@ class Kuro {
     _buildHeaders(token, did = '') {
         const headers = {
             ...CONSTANTS.REQUEST_HEADERS_BASE,
-            'version': CONSTANTS.KURO_VERSION,
-            'token': token
+            'version': CONSTANTS.KURO_VERSION
         };
+
+        if (token) {
+            headers.token = token;
+        }
 
         if (did && did.trim() !== '') {
             headers.did = did;
@@ -68,8 +73,7 @@ class Kuro {
         });
 
         const headers = {
-            ...this._buildHeaders(token, did),
-            devcode: ''
+            ...this._buildHeaders(token, did)
         };
 
         try {
@@ -153,8 +157,7 @@ class Kuro {
         });
 
         const headers = {
-            ...this._buildHeaders(token, did),
-            devcode: ''
+            ...this._buildHeaders(token, did)
         };
 
         try {
@@ -182,9 +185,7 @@ class Kuro {
         });
 
         const headers = {
-            ...this._buildHeaders(token, did),
-            version: '',
-            devcode: ''
+            ...this._buildHeaders(token, did)
         };
 
         try {
@@ -209,13 +210,14 @@ class Kuro {
     async getPost() {
         let data = qs.stringify({
             'forumId': 9,
-            'gameId': 3
+            'gameId': 3,
+            'searchType': 1,
+            'pageNo': 1,
+            'pageSize': 20
         });
 
-        const headers = { 
-            ...CONSTANTS.REQUEST_HEADERS_BASE,
-            version: '',
-            devcode: '' 
+        const headers = {
+            ...this._buildHeaders()
         };
         try {
             const response = await kuroApi.post(CONSTANTS.FORUM_LIST, data, { headers });
@@ -242,8 +244,7 @@ class Kuro {
         });
 
         const headers = {
-            ...this._buildHeaders(token, did),
-            devcode: ''
+            ...this._buildHeaders(token, did)
         };
 
         try {
@@ -267,8 +268,7 @@ class Kuro {
     // 获取库洛币总数
     async getCoin(token, did = '') {
         const headers = {
-            ...this._buildHeaders(token, did),
-            devcode: ''
+            ...this._buildHeaders(token, did)
         };
 
         try {
