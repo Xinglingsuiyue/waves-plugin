@@ -3,7 +3,7 @@ import Render from '../components/Render.js'
 import fs from 'fs'
 import path from 'path'
 import { pluginResources } from '../model/path.js'
-import { readLocalData, readLocalDetail, saveLocalDetail, isNanoka, resolveIcon, fetchDetail, dataHint, ensureList } from '../components/DataSource.js'
+import { readLocalDetail, saveLocalDetail, isNanoka, resolveIcon, fetchDetail, dataHint, ensureList } from '../components/DataSource.js'
 import Wiki from '../components/Wiki.js'
 
 const CHAR_ICON_DIR = path.join(pluginResources, 'data', 'encore', 'details', 'character', 'icon')
@@ -132,7 +132,7 @@ export class CharacterInfo extends plugin {
         }
 
         // 3. 查名片
-        const namecardData = readLocalData('namecard')
+        const namecardData = await ensureList('namecard')
         if (namecardData && Array.isArray(namecardData)) {
             const cards = namecardData.filter(n => n && (n.Name || '').toLowerCase().includes(kw))
             if (cards.length === 1) {
@@ -146,7 +146,7 @@ export class CharacterInfo extends plugin {
         }
 
         // 4. 查称号
-        const titleData = readLocalData('title')
+        const titleData = await ensureList('title')
         if (titleData && Array.isArray(titleData)) {
             const titles = titleData.filter(t => t && (t.TitleName || '').toLowerCase().includes(kw))
             if (titles.length === 1) {

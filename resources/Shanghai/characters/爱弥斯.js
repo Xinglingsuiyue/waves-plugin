@@ -314,9 +314,9 @@ export default {
   name: '爱弥斯',
 
   async calc({ roleDetailData, panel, equipment, enemy, modules, options }) {
-    // 重击·爱弥斯 倍率随「普攻」技能等级成长
+    // 重击·爱弥斯 倍率随「常态攻击」技能等级成长
     // 过载/终结 随「共鸣解放」等级成长
-    const normalLevel = getSkillLevel(roleDetailData, '普攻');
+    const normalLevel = getSkillLevel(roleDetailData, '常态攻击');
     const liberationLevel = getSkillLevel(roleDetailData, '共鸣解放');
 
     const chargeOneMul = AIMISI_SKILLS.chargeOne.levelMap[normalLevel] || AIMISI_SKILLS.chargeOne.levelMap[10];

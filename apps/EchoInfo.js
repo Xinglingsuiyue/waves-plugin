@@ -3,7 +3,7 @@ import Render from '../components/Render.js'
 import fs from 'fs'
 import path from 'path'
 import { pluginResources } from '../model/path.js'
-import { readLocalData, readLocalDetail, saveLocalDetail, isNanoka, resolveIcon, fetchDetail, dataHint, ensureList } from '../components/DataSource.js'
+import { readLocalDetail, saveLocalDetail, isNanoka, resolveIcon, fetchDetail, dataHint, ensureList } from '../components/DataSource.js'
 
 const ICON_DIR = path.join(pluginResources, 'data', 'encore', 'details', 'echo', 'icon')
 
@@ -243,9 +243,8 @@ export class EchoInfo extends plugin {
         }
     }
 
-    /** 获取排序后的声骸扁平列表 — 与 echoList 排序完全一致（同步，使用已落盘数据） */
-    _getSortedEchoList() {
-        const data = readLocalData('echo')
+    /** 获取排序后的声骸扁平列表 — 与 echoList 排序完全一致 */
+    _getSortedEchoList(data) {
         if (!data || !Array.isArray(data)) return []
 
         // 建立 FetterGroup ID → {name} 映射
@@ -311,7 +310,7 @@ export class EchoInfo extends plugin {
     _queryByIndex(data, keyword) {
         const num = parseInt(keyword, 10)
         if (isNaN(num) || num < 1) return null
-        const sorted = this._getSortedEchoList()
+        const sorted = this._getSortedEchoList(data)
         if (num > sorted.length) return null
         return [sorted[num - 1]]
     }

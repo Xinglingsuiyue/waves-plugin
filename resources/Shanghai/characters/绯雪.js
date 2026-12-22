@@ -219,8 +219,8 @@ export default {
     // 普攻·居合 -> "共鸣回路" 等级（居合属于回路分支）
     // 但库街区面板里普攻·居合倍率写在「共鸣回路」技能数据中，level 取共鸣回路等级
     const circuitLevel = getSkillLevel(roleDetailData, '共鸣回路');
-    // 重击·枯霜·预求身 -> "普攻" 等级
-    const normalLevel = getSkillLevel(roleDetailData, '普攻');
+    // 重击·枯霜·预求身 -> "常态攻击" 等级
+    const normalLevel = getSkillLevel(roleDetailData, '常态攻击');
     // 预求我身·归刃 -> "共鸣解放" 等级
     const liberationLevel = getSkillLevel(roleDetailData, '共鸣解放');
 

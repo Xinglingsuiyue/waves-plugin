@@ -322,7 +322,7 @@ export default {
 
   async calc({ roleDetailData, panel, equipment, enemy, modules, options }) {
     const levels = {
-      '普攻': getSkillLevel(roleDetailData, '普攻'),
+      '常态攻击': getSkillLevel(roleDetailData, '常态攻击'),
       '共鸣技能': getSkillLevel(roleDetailData, '共鸣技能'),
       '共鸣回路': getSkillLevel(roleDetailData, '共鸣回路'),
       '共鸣解放': getSkillLevel(roleDetailData, '共鸣解放'),

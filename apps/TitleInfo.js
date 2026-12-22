@@ -3,7 +3,8 @@ import Render from '../components/Render.js'
 import fs from 'fs'
 import path from 'path'
 import { pluginResources } from '../model/path.js'
-import { readLocalData, readLocalDetail, saveLocalDetail } from './EncoreSync.js'
+import { readLocalDetail, saveLocalDetail } from './EncoreSync.js'
+import { ensureList, dataHint } from '../components/DataSource.js'
 import Wiki from '../components/Wiki.js'
 
 const ICON_DIR = path.join(pluginResources, 'data', 'encore', 'details', 'title', 'icon')
@@ -28,7 +29,7 @@ export class TitleInfo extends plugin {
         })
     }
 
-    getTitleData() { return readLocalData('title') }
+    async getTitleData() { return await ensureList('title') }
 
     /** 获取称号详情 — 本地优先，否则从 API 拉取并缓存 */
     async fetchTitleDetail(id) {
@@ -110,8 +111,8 @@ export class TitleInfo extends plugin {
         const keyword = (e.msg.match(this.rule[0].reg)?.[1] || '').trim()
         if (!keyword) return e.reply('请输入称号名称或序号查询，如: ~称号查询 调律者 或 ~称号查询 01')
 
-        const data = this.getTitleData()
-        if (!data || !Array.isArray(data)) return e.reply('称号数据未下载，请先使用 ~下载encore资源')
+        const data = await this.getTitleData()
+        if (!data || !Array.isArray(data)) return e.reply(`称号数据获取失败，请执行 ${dataHint()} 后重试`)
 
         const isNumeric = /^\d{1,3}$/.test(keyword)
         let results = isNumeric ? this._queryByIndex(data, keyword) : null
@@ -171,8 +172,8 @@ export class TitleInfo extends plugin {
     }
 
     async titleList(e) {
-        const data = this.getTitleData()
-        if (!data || !Array.isArray(data)) return e.reply('称号数据未下载，请先使用 ~下载encore资源')
+        const data = await this.getTitleData()
+        if (!data || !Array.isArray(data)) return e.reply(`称号数据获取失败，请执行 ${dataHint()} 后重试`)
 
         const list = []
         for (const t of data) {

@@ -3,7 +3,8 @@ import Render from '../components/Render.js'
 import fs from 'fs'
 import path from 'path'
 import { pluginResources } from '../model/path.js'
-import { readLocalData, readLocalDetail, saveLocalDetail } from './EncoreSync.js'
+import { readLocalDetail, saveLocalDetail } from './EncoreSync.js'
+import { ensureList, dataHint } from '../components/DataSource.js'
 import Wiki from '../components/Wiki.js'
 
 const ICON_DIR = path.join(pluginResources, 'data', 'encore', 'details', 'namecard', 'icon')
@@ -28,7 +29,7 @@ export class NamecardInfo extends plugin {
         })
     }
 
-    getNamecardData() { return readLocalData('namecard') }
+    async getNamecardData() { return await ensureList('namecard') }
 
     /** 获取名片详情 — 本地优先，否则从 API 拉取并缓存 */
     async fetchNamecardDetail(id) {
@@ -140,8 +141,8 @@ export class NamecardInfo extends plugin {
         const keyword = (e.msg.match(this.rule[0].reg)?.[1] || '').trim()
         if (!keyword) return e.reply('请输入名片名称或序号查询，如: ~名片查询 漂泊之印 或 ~名片查询 01')
 
-        const data = this.getNamecardData()
-        if (!data || !Array.isArray(data)) return e.reply('名片数据未下载，请先使用 ~下载encore资源')
+        const data = await this.getNamecardData()
+        if (!data || !Array.isArray(data)) return e.reply(`名片数据获取失败，请执行 ${dataHint()} 后重试`)
 
         // 先尝试序号查询（纯数字，如 01、1、02、2）
         const isNumeric = /^\d{1,3}$/.test(keyword)
@@ -201,8 +202,8 @@ export class NamecardInfo extends plugin {
     }
 
     async namecardList(e) {
-        const data = this.getNamecardData()
-        if (!data || !Array.isArray(data)) return e.reply('名片数据未下载，请先使用 ~下载encore资源')
+        const data = await this.getNamecardData()
+        if (!data || !Array.isArray(data)) return e.reply(`名片数据获取失败，请执行 ${dataHint()} 后重试`)
 
         const list = []
         for (const n of data) {
