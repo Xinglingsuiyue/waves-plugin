@@ -1,7 +1,7 @@
-pool_name: 「盛放与昨日梦土的花朵」
+pool_name: 「沉溺猩红夜色」
 five_star:
   up_pool:
-    - name: 莉莉
+    - name: 安娜
   other_pool:
     - name: 维里奈
     - name: 安可
@@ -13,9 +13,9 @@ five_star:
   other: 0.5
 four_star:
   up_pool:
-    - name: 秧秧
-    - name: 秋水
-    - name: 釉瑚
+    - name: 炽霞
+    - name: 莫特斐
+    - name: 灯灯
   other_pool:
     # 4星角色
     - name: 秧秧
@@ -49,6 +49,7 @@ four_star:
     - name: 华彩乐段
     - name: 行进序曲
     - name: 永续坍缩
+    - name: 呼啸重音
   basic: 0.06
   other: 0.5
 three_star:

@@ -46,6 +46,8 @@ five_star:
     - name: 心
     - name: 锁暝
     - name: 莉莉
+    - name: 安娜
+    - name: 露希尔
 
   basic: 0.008
   increase: 0.0902
@@ -82,6 +84,7 @@ four_star:
     - name: 呼啸重音
     - name: 奇幻变奏
     - name: 永续坍缩
+    - name: 呼啸重音
   basic: 0.06
   other: 0.5
 three_star:
