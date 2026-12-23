@@ -28,11 +28,13 @@ class WeightCalculator {
             2: "#00D200"
         };
         this.roleDetail.weaponData.color = weaponColors[this.roleDetail.weaponData.resonLevel] || "#a0a0a0";
+        const baseWeight = YAML.parse(fs.readFileSync(this.baseWeightPath, 'utf-8'));
         if (!fs.existsSync(this.roleWeightPath)) {
+            this.roleDetail.phantomData.equipPhantomList.forEach(phantom => this.markUnscored(phantom));
+            this.roleDetail.phantomData.statistic = this.gatherTags(this.roleDetail.phantomData.equipPhantomList, null);
             return this.roleDetail;
         }
         const roleWeight = YAML.parse(fs.readFileSync(this.roleWeightPath, 'utf-8'));
-        const baseWeight = YAML.parse(fs.readFileSync(this.baseWeightPath, 'utf-8'));
         this.roleDetail.weightVersion = baseWeight.version
         this.calValWeight(roleWeight, baseWeight);
         this.calTheoreticalValue(roleWeight);
@@ -41,6 +43,15 @@ class WeightCalculator {
         });
         this.roleDetail.phantomData.statistic = this.gatherTags(this.roleDetail.phantomData.equipPhantomList, roleWeight);
         return this.roleDetail;
+    }
+    markUnscored(phantom) {
+        if (!phantom) return;
+        phantom.subProps?.forEach(tag => {
+            tag.color = "#a0a0a0";
+        });
+        phantom.realScore = null;
+        phantom.rank = "N";
+        phantom.color = "#a0a0a0";
     }
     calValWeight(roleWeight, baseWeight) {
         const addSubProp = (name, baseMax, basePercentMax, roleBase, roleWeightProp) => {
@@ -123,6 +134,7 @@ class WeightCalculator {
         };
         // 处理副属性
         phantom.subProps?.forEach(tag => {
+            tag.color = "#a0a0a0";
             const baseProp = baseWeight.subProps?.find(item => item.name === tag.attributeName);
             if (!baseProp) return;
             const roleProp = roleWeight.subProps?.find(item => item.name === tag.attributeName);
@@ -163,11 +175,15 @@ class WeightCalculator {
         const dist = defaultTags.map(name => ({
             name,
             value: 0,
-            color: this.calStyle(roleWeight.subProps.find(item => item.name === name)?.weight || 0)
+            color: this.calStyle(roleWeight?.subProps?.find(item => item.name === name)?.weight || 0)
         }));
+        let scored = false;
         let totalScore = phantomList.reduce((sum, phantom) => {
             if (!phantom) return sum;
-            sum += phantom.realScore;
+            if (typeof phantom.realScore === 'number') {
+                scored = true;
+                sum += phantom.realScore;
+            }
             phantom.subProps?.forEach(tag => {
                 const index = dist.findIndex(item => item.name === tag.attributeName);
                 if (index !== -1) {
@@ -176,6 +192,9 @@ class WeightCalculator {
             });
             return sum;
         }, 0);
+        if (!scored) {
+            return { totalScore: "N/A", dist, rank: "N", color: "#a0a0a0" };
+        }
         const [rank, color] = this.calRank(totalScore / 5);
         return { totalScore, dist, rank, color };
     }
