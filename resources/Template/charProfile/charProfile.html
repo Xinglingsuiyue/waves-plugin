@@ -84,11 +84,11 @@
                 <div class="total-score-table-left">
                     <div class="total-score-key">声骸总分</div>
                     <div class="total-score-value" style="color: {{data.roleDetail.data.phantomData.statistic.color}};">
-                        {{data.roleDetail.data.phantomData.statistic.totalScore.toFixed(2)}}
+                        {{typeof data.roleDetail.data.phantomData.statistic.totalScore === 'number' ? data.roleDetail.data.phantomData.statistic.totalScore.toFixed(2) : data.roleDetail.data.phantomData.statistic.totalScore}}
                     </div>
                     <div class="total-score-key">声骸评级</div>
                     <div class="total-score-value" style="color: {{data.roleDetail.data.phantomData.statistic.color}};">
-                        {{data.roleDetail.data.phantomData.statistic.rank}}
+                        {{typeof data.roleDetail.data.phantomData.statistic.totalScore === 'number' ? data.roleDetail.data.phantomData.statistic.rank : 'N/A'}}
                     </div>
                 </div>
                 <div class="total-score-table-right">
@@ -103,10 +103,6 @@
                     </div>
                     {{if idx === 2 || idx === 5 || idx === 8 || idx === scoreDist.length - 1}}</div>{{/if}}
                     {{/each}}
-                </div>
-                {{else}}
-                <div style="color: #585858;font-style: italic;font-size: 50px;margin: 30px 134px;">
-                    当前角色暂无评分
                 </div>
                 {{/if}}
             </div>
@@ -141,12 +137,12 @@
                         <img src="{{phantom.fetterDetail.iconUrl}}" class="fetter-icon">
                         <div class="phantom-header-right">
                             <div class="phantom-name">{{phantom.phantomProp.name.replace("（","(").replace("）",")")}}</div>
-                            {{if phantom.realScore}}
+                            {{if typeof phantom.realScore === 'number'}}
                             <div class="phantom-rank-score" style="color: {{phantom.color}};">
                                 {{phantom.realScore.toFixed(2)}}-{{phantom.rank}}
                             </div>
                             {{else}}
-                            <div class="phantom-rank-score" style="color: #a0a0a0;">暂无评分</div>
+                            <div class="phantom-rank-score" style="color: #a0a0a0;">N/A</div>
                             {{/if}}
                         </div>
                     </div>
